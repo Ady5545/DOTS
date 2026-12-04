@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>DOTS • Personal assistant</title>
-  <link rel="icon" href="/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" type="module"></script>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" type="module"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -16,11 +16,12 @@
     <symbol id="clock-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></symbol>
     <symbol id="settings-icon" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14M9 5v4m6 1v4m-5 1v4"/></symbol>
     <symbol id="send-icon" viewBox="0 0 24 24"><path d="M12 19V5m-5 5 5-5 5 5"/></symbol>
+    <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
     <symbol id="arrow-icon" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></symbol>
   </svg>
   <div class="shell">
     <aside class="rail">
-      <div class="brand"><img src="/mark.svg" width="38" height="38" alt=""><span>dots<span class="brand-period">.</span></span></div>
+      <div class="brand"><img src="./mark.svg" width="38" height="38" alt=""><span>dots<span class="brand-period">.</span></span></div>
       <nav aria-label="Workspace">
         <button type="button" data-go="chat" aria-current="page"><svg><use href="#chat-icon"/></svg>Chat</button>
         <button type="button" data-go="memory"><svg><use href="#memory-icon"/></svg>Memory</button>
@@ -35,10 +36,11 @@
         <div class="chat-scroll" id="chat-scroll">
           <div class="thread">
             <div class="welcome" id="welcome">
-              <img src="/mark.svg" width="68" height="68" alt="">
+              <img src="./mark.svg" width="68" height="68" alt="">
               <h1>What’s on your mind?</h1>
-              <p>Think something through, keep a note for later, or give yourself a nudge.</p>
+              <p>Look something up, keep a thought for later, or give yourself a nudge.</p>
               <div class="suggestions" aria-label="Try a prompt">
+                <button type="button" data-example="How does photosynthesis work?">Try a web question <svg><use href="#search-icon"/></svg></button>
                 <button type="button" data-prompt="Remember that ">Save a memory <svg><use href="#arrow-icon"/></svg></button>
                 <button type="button" data-go="reminders">Set a reminder <svg><use href="#arrow-icon"/></svg></button>
               </div>
@@ -53,7 +55,10 @@
             <textarea id="prompt" name="text" rows="2" maxlength="4000" placeholder="Message your assistant…" required></textarea>
             <button type="submit" class="send" aria-label="Send message"><svg><use href="#send-icon"/></svg></button>
           </form>
-          <p class="composer-note">Enter to send · Shift + Enter for a new line</p>
+          <div class="compose-choices">
+            <button id="research-toggle" type="button" class="search-toggle" aria-pressed="false"><svg><use href="#search-icon"/></svg>Search</button>
+            <p id="composer-note" class="composer-note">Only search queries are sent to web sources.</p>
+          </div>
         </div>
       </section>
       <section id="memory" class="view management" hidden>
@@ -81,9 +86,19 @@
           <div class="input-row"><input id="profile-name" name="name" required maxlength="32"><button class="primary">Save name</button></div>
         </form>
         <div class="setting-block">
-          <h2>Model connection</h2>
+          <h2>Web answers</h2>
+          <p id="web-detail">Checking connection…</p>
+          <p>DOTS sends only the search query, not your saved memories or conversation history, to search providers. It links the sources it finds.</p>
+        </div>
+        <div class="setting-block">
+          <h2>Local AI</h2>
           <p id="model-detail">Checking connection…</p>
-          <p>To enable general chat, start DOTS with <code>OPENAI_API_KEY</code> set on your computer. In model mode, recent messages and up to 12 saved memories are sent to OpenAI with each general chat request. Reminders and memory actions work without a key.</p>
+          <ol class="setup-steps">
+            <li><a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Install Ollama</a> on your computer.</li>
+            <li>In a terminal, run <code>ollama pull qwen2.5:1.5b</code>.</li>
+            <li>Start DOTS with <code>npm start</code> and leave Ollama running.</li>
+          </ol>
+          <p>The local model needs no API key. Your conversation and memories stay on your computer when it replies.</p>
         </div>
       </section>
       <p id="feedback" class="feedback" role="status" hidden></p>

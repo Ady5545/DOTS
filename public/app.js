@@ -1,3 +1,6 @@
+import { browserAPI } from './browser-api.js';
+import { safeSourceURL } from './research.js';
+
 const $ = id => document.getElementById(id);
 let state;
 let sending = false;
@@ -5,10 +8,15 @@ let mutating = 0;
 let lastMessages = '';
 let noticeTimer;
 let requestEpoch = 0;
+let researchMode = false;
+const browserOnly = location.hostname.endsWith('.github.io') ||
+  new URLSearchParams(location.search).get('browser') === '1';
+const browserRequest = browserOnly ? browserAPI() : null;
 const dateLabel = value => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 async function api(path, payload, method = 'POST') {
-  const result = await fetch('/api/' + path, payload === undefined ? {} : {
+  if (browserRequest) return browserRequest(path, payload, method);
+  const result = await fetch('./api/' + path, payload === undefined ? {} : {
     method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload)
   });
   const data = await result.json();
@@ -63,10 +71,18 @@ function renderRecords(id, items, empty, key) {
 }
 function render(next) {
   state = next;
-  $('mode').textContent = state.mode === 'model' ? 'Model enabled' : 'Local mode';
-  $('model-detail').textContent = state.mode === 'model' ? 'An OpenAI model is configured.' : 'No model is connected. Chat commands and reminders still work.';
+  const modeLabels = { ollama: 'Local AI', model: 'Cloud AI', web: 'Web answers', local: 'Local mode' };
+  $('mode').textContent = modeLabels[state.mode] ?? 'Local mode';
+  $('model-detail').textContent = state.mode === 'ollama' ? 'Connected to ' + state.localModel + ' on this computer.'
+    : state.mode === 'model' ? 'A cloud model is configured. It receives recent chat and up to 12 memories for general replies.'
+    : state.browserOnly ? 'This browser workspace can search without a key. For local AI, run the Node app on your computer.'
+    : 'No local model detected. Web answers are available without one.';
+  $('web-detail').textContent = state.browserOnly ? 'This browser workspace searches Wikipedia. Its data stays in this browser.'
+    : state.webSearch ? 'Searches Wikipedia for public facts and can include Hacker News discussions for tech topics.'
+    : 'Web search is not configured in this session.';
+  $('research-toggle').disabled = !state.webSearch;
   if (document.activeElement !== $('profile-name')) $('profile-name').value = state.profile.name;
-  $('prompt').placeholder = 'Message ' + state.profile.name + '…';
+  updateComposer();
   $('welcome').hidden = state.messages.length > 0 || sending;
   const signature = state.messages.map(m => m.id).join(',') + '|' + state.profile.name;
   if (signature !== lastMessages) {
@@ -81,8 +97,23 @@ function render(next) {
       const el = document.createElement('div'); el.className = 'message ' + m.role + (m.kind === 'reminder' ? ' reminder' : '');
       el.dataset.id = m.id;
       const label = document.createElement('span'); label.className = 'message-label';
-      label.textContent = m.kind === 'reminder' ? 'Reminder · ' + dateLabel(m.time) : m.role === 'user' ? 'You' : state.profile.name;
-      el.append(label, document.createTextNode(m.text)); log.append(el);
+      label.textContent = m.kind === 'reminder' ? 'Reminder · ' + dateLabel(m.time) : m.role === 'user' ? 'You' : m.kind === 'research' ? state.profile.name + ' · Web research' : state.profile.name;
+      el.append(label, document.createTextNode(m.text));
+      if (Array.isArray(m.sources) && m.sources.length) {
+        const list = document.createElement('ol'); list.className = 'source-list'; list.setAttribute('aria-label', 'Sources');
+        m.sources.forEach((source, index) => {
+          const url = safeSourceURL(source.url);
+          if (!url) return;
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+          const citation = document.createElement('span'); citation.className = 'citation-number'; citation.textContent = index + 1;
+          const title = document.createElement('span'); title.textContent = source.title;
+          link.append(citation, title); li.append(link); list.append(li);
+        });
+        el.append(list);
+      }
+      log.append(el);
     }
     if (follows || sending) scroll.scrollTop = scroll.scrollHeight;
     lastMessages = signature;
@@ -113,8 +144,17 @@ async function change(path, payload, method) {
   finally { if (--mutating === 0) void refresh(); }
 }
 document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => go(el.dataset.go)));
+function updateComposer() {
+  $('research-toggle').setAttribute('aria-pressed', String(researchMode));
+  $('prompt').placeholder = researchMode ? 'Search for something…' : 'Message ' + (state?.profile.name ?? 'your assistant') + '…';
+  $('composer-note').textContent = researchMode ? 'This query will be sent to public search providers.' : 'Only search queries are sent to web sources.';
+}
+$('research-toggle').addEventListener('click', () => { researchMode = !researchMode; updateComposer(); $('prompt').focus(); });
+document.querySelectorAll('[data-example]').forEach(el => el.addEventListener('click', () => {
+  researchMode = true; updateComposer(); $('prompt').value = el.dataset.example; $('prompt').focus();
+}));
 document.querySelectorAll('[data-prompt]').forEach(el => el.addEventListener('click', () => {
-  $('prompt').value = el.dataset.prompt;
+  researchMode = false; updateComposer(); $('prompt').value = el.dataset.prompt;
   $('prompt').focus();
 }));
 $('prompt').addEventListener('keydown', e => {
@@ -131,12 +171,14 @@ $('chat-form').addEventListener('submit', async e => {
   const epoch = ++requestEpoch;
   sending = true;
   $('chat-form').querySelector('button').disabled = true;
+  const web = researchMode;
+  $('thinking').textContent = web || /^\/search(?:\s|$)/i.test(text) ? 'Looking for sources…' : 'Working on your reply…';
   $('thinking').hidden = false;
   $('welcome').hidden = true;
   $('chat-scroll').scrollTop = $('chat-scroll').scrollHeight;
   input.value = '';
   try {
-    const next = await api('chat', { text });
+    const next = await api('chat', { text, web });
     if (epoch === requestEpoch) render(next);
   } catch (error) {
     if (!input.value) input.value = text;

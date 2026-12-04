@@ -104,3 +104,20 @@ test('keeps the user message and visibly reports a model failure', async t => {
   assert.match(messages[1].text, /couldn.t reach the model/i);
   assert.doesNotMatch(messages[1].text, /test secret/);
 });
+
+test('keyless web answers send only the query, persist citations and do not search personal text', async t => {
+  const queries = [];
+  const app = await (await setup(t, { search: async query => {
+    queries.push(query);
+    return { available: true, sources: [{ title: 'Saturn', url: 'https://example.org/saturn', snippet: 'Saturn has rings.', provider: 'Fixture' }] };
+  } }))();
+  await app.request('/api/memories', { text: 'Do not transmit this memory' });
+  await app.request('/api/chat', { text: 'What is my private address?' });
+  assert.deepEqual(queries, []);
+  const found = await (await app.request('/api/chat', { text: 'What is Saturn?' })).json();
+  assert.equal(found.mode, 'web');
+  assert.deepEqual(queries, ['What is Saturn?']);
+  assert.match(found.messages.at(-1).text, /Saturn has rings/);
+  assert.equal(found.messages.at(-1).sources[0].url, 'https://example.org/saturn');
+  assert.equal((await (await app.read()).json()).messages.at(-1).kind, 'research');
+});

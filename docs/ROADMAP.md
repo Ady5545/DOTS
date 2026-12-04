@@ -14,6 +14,12 @@ An ongoing personal conversation, not a stack of disposable chat sessions. Give 
 
 Architecture: a dependency-free Node HTTP server, static web client, atomic JSON writes, and separate model and local action paths. Keep the one-person local mode simple; do not make it pretend to be a hosted service.
 
+## 1.1. Keyless intelligence (implemented)
+
+- Wikipedia answers with sources, explicit Search mode and direct factual lookup without a key.
+- Optional local Ollama inference for open-ended chat, with web excerpts as a fallback when no model is running.
+- Browser-only workspace for static hosting, with explicit limits and browser storage.
+
 ## 2. Safe actions and activity
 
 Define a typed registry for product-approved actions. Show the intended target, preview, and effects before external mutations; bind approval to that exact action and log the result. Start with local tasks and read-only file summaries before enabling sending or writing. A model may propose, not approve or directly execute, an action.

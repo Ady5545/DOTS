@@ -10,3 +10,13 @@ main{display:flex;flex-direction:column;min-width:0;height:100dvh;background:var
 @media(max-width:1040px){.shell{grid-template-columns:184px minmax(0,1fr) 210px}}
 @media(max-width:840px){.shell{grid-template-columns:168px minmax(0,1fr)}.context{display:none}}
 @media(max-width:600px){.shell{display:flex;flex-direction:column;height:100dvh}.rail{display:grid;grid-template-columns:auto minmax(0,1fr);padding:8px 10px;gap:8px;align-items:center;border-right:0;border-bottom:1px solid var(--line)}.brand{font-size:0;padding:0}.brand img{width:32px;height:32px}.rail-foot{display:none}nav{display:flex;justify-content:space-between;gap:2px}nav button{min-width:44px;padding:5px 6px;gap:2px;flex:1;flex-direction:column;justify-content:center;font-size:11px;line-height:1.15}nav svg{width:17px;height:17px}main{height:auto;min-height:0;flex:1}.top{height:49px;padding:0 15px}.thread,.composer-area,.management{padding-inline:15px}.thread{padding-block:18px}.welcome{padding:20px 0 12px}.welcome img{width:56px;height:56px;margin-bottom:17px}.composer-area{padding-bottom:max(12px,env(safe-area-inset-bottom))}.composer-note{display:none}.message{max-width:94%}.management{padding-top:27px}.input-row{flex-wrap:wrap}.input-row input{flex:1 1 165px}}
+
+/* Search is a distinct composer mode, not an invisible remote action. */
+.compose-choices{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:7px}
+.search-toggle{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;background:#fff;min-height:36px;padding:5px 10px;font-size:13px;font-weight:650;color:var(--accent);flex:none}
+.search-toggle svg{width:17px;height:17px}.search-toggle:hover,.search-toggle[aria-pressed=true]{background:var(--wash);border-color:#d4c9f1}
+.compose-choices .composer-note{margin:0;text-align:right}
+.source-list{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #e0d9ee;white-space:normal}
+.source-list li{min-width:0;max-width:100%}.source-list a{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #dfd8ee;color:var(--accent);border-radius:8px;padding:5px 8px;font-size:12px;text-decoration:none;min-height:32px}
+.source-list a:hover{text-decoration:underline}.citation-number{display:inline-grid;place-items:center;min-width:17px;height:17px;border-radius:5px;background:var(--wash);font-size:11px;font-weight:700}.setting-block a{color:var(--accent);text-underline-offset:3px}.setup-steps{padding-left:22px;color:var(--muted);line-height:1.85}
+@media(max-width:600px){.compose-choices .composer-note{display:block;font-size:11px}.search-toggle{min-height:44px}}
