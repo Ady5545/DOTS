@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>DOTS • Personal assistant</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="chat-icon" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.6-3.4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h6"/></symbol>
+    <symbol id="memory-icon" viewBox="0 0 24 24"><path d="M7 4.5h10a1 1 0 0 1 1 1v14l-6-3.5-6 3.5v-14a1 1 0 0 1 1-1Z"/><path d="M10 8.5h4"/></symbol>
+    <symbol id="clock-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></symbol>
+    <symbol id="settings-icon" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14M9 5v4m6 1v4m-5 1v4"/></symbol>
+    <symbol id="send-icon" viewBox="0 0 24 24"><path d="M12 19V5m-5 5 5-5 5 5"/></symbol>
+    <symbol id="arrow-icon" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></symbol>
+  </svg>
+  <div class="shell">
+    <aside class="rail">
+      <div class="brand"><img src="/mark.svg" width="38" height="38" alt=""><span>dots<span class="brand-period">.</span></span></div>
+      <nav aria-label="Workspace">
+        <button type="button" data-go="chat" aria-current="page"><svg><use href="#chat-icon"/></svg>Chat</button>
+        <button type="button" data-go="memory"><svg><use href="#memory-icon"/></svg>Memory</button>
+        <button type="button" data-go="reminders"><svg><use href="#clock-icon"/></svg>Reminders</button>
+        <button type="button" data-go="settings"><svg><use href="#settings-icon"/></svg>Settings</button>
+      </nav>
+      <div class="rail-foot"><span class="lamp"></span> Personal workspace</div>
+    </aside>
+    <main>
+      <header class="top"><span id="view-label">Chat</span><span class="mode" id="mode">Connecting…</span></header>
+      <section id="chat" class="view chat-view" aria-label="Chat">
+        <div class="chat-scroll" id="chat-scroll">
+          <div class="thread">
+            <div class="welcome" id="welcome">
+              <img src="/mark.svg" width="68" height="68" alt="">
+              <h1>What’s on your mind?</h1>
+              <p>Think something through, keep a note for later, or give yourself a nudge.</p>
+              <div class="suggestions" aria-label="Try a prompt">
+                <button type="button" data-prompt="Remember that ">Save a memory <svg><use href="#arrow-icon"/></svg></button>
+                <button type="button" data-go="reminders">Set a reminder <svg><use href="#arrow-icon"/></svg></button>
+              </div>
+            </div>
+            <div id="messages" role="log" aria-label="Conversation" aria-relevant="additions"></div>
+            <p id="thinking" class="thinking" role="status" hidden>Waiting for reply…</p>
+          </div>
+        </div>
+        <div class="composer-area">
+          <form id="chat-form" class="composer">
+            <label class="sr-only" for="prompt">Message your assistant</label>
+            <textarea id="prompt" name="text" rows="2" maxlength="4000" placeholder="Message your assistant…" required></textarea>
+            <button type="submit" class="send" aria-label="Send message"><svg><use href="#send-icon"/></svg></button>
+          </form>
+          <p class="composer-note">Enter to send · Shift + Enter for a new line</p>
+        </div>
+      </section>
+      <section id="memory" class="view management" hidden>
+        <h1>Memory</h1><p>Save preferences and details you want your assistant to keep in mind.</p>
+        <form id="memory-form" class="entry-form">
+          <label for="memory-input">What should I remember?</label>
+          <div class="input-row"><input id="memory-input" name="text" required maxlength="400" placeholder="For example: Use DevForge for coding projects"><button class="primary">Save memory</button></div>
+        </form>
+        <div id="memory-list" class="records" aria-live="polite"></div>
+      </section>
+      <section id="reminders" class="view management" hidden>
+        <h1>Reminders</h1><p>Give yourself a nudge. Due reminders appear in chat, even if you reopen the app later.</p>
+        <form id="reminder-form" class="entry-form">
+          <label for="reminder-text">What should I remind you about?</label>
+          <input id="reminder-text" name="text" required maxlength="240" placeholder="For example: Check the build">
+          <label for="reminder-date">When? <span class="muted">Your device’s local time</span></label>
+          <div class="input-row"><input id="reminder-date" name="due" type="datetime-local" required><button class="primary">Set reminder</button></div>
+        </form>
+        <div id="reminder-list" class="records" aria-live="polite"></div>
+      </section>
+      <section id="settings" class="view management" hidden>
+        <h1>Settings</h1><p>Make DOTS feel like yours.</p>
+        <form id="profile-form" class="entry-form">
+          <label for="profile-name">Assistant name</label>
+          <div class="input-row"><input id="profile-name" name="name" required maxlength="32"><button class="primary">Save name</button></div>
+        </form>
+        <div class="setting-block">
+          <h2>Model connection</h2>
+          <p id="model-detail">Checking connection…</p>
+          <p>To enable general chat, start DOTS with <code>OPENAI_API_KEY</code> set on your computer. In model mode, recent messages and up to 12 saved memories are sent to OpenAI with each general chat request. Reminders and memory actions work without a key.</p>
+        </div>
+      </section>
+      <p id="feedback" class="feedback" role="status" hidden></p>
+    </main>
+    <aside class="context" aria-label="At a glance">
+      <h2>At a glance</h2>
+      <div class="context-section"><div class="context-label"><svg><use href="#clock-icon"/></svg><h3>Next reminder</h3></div><p id="next-reminder">No reminders scheduled.</p><button type="button" data-go="reminders" class="text-button">View reminders <svg><use href="#arrow-icon"/></svg></button></div>
+      <div class="context-section"><div class="context-label"><svg><use href="#memory-icon"/></svg><h3>Memory</h3></div><p id="memory-summary">Nothing saved yet.</p><button type="button" data-go="memory" class="text-button">Manage memory <svg><use href="#arrow-icon"/></svg></button></div>
+    </aside>
+  </div>
+</body>
+</html>
